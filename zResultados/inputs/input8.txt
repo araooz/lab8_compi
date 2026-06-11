@@ -1,0 +1,39 @@
+fun int main()
+    var int rows, cols, i, j, index, sum, modifier, flag;
+    rows = 3;
+    cols = 4;
+    i = 0;
+    sum = 0;
+    while i < rows do
+        j = 0;
+        while j < cols do
+            index = i * cols + j;
+            if (index - (index / 2) * 2) == 0 then
+                sum = sum + index
+            endif;
+            j = j + 1
+        endwhile;
+        i = i + 1
+    endwhile;
+    print(sum);
+    
+    modifier = sum / 4;
+    flag = 0;
+    do
+        switch flag
+        case 0
+            sum = sum - modifier;
+            flag = 1;
+            break
+        case 1
+            sum = sum + modifier * 2;
+            flag = 2;
+            break
+        default
+            sum = sum - 5
+        endswitch;
+        print(sum);
+    dowhile flag < 2
+    enddo;
+    return(0)
+endfun

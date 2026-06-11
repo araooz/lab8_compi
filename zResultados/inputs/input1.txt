@@ -1,0 +1,30 @@
+fun int main()
+    var int a, b, c, d, res, sum, count;
+    a = 15;
+    b = 4;
+    c = 10;
+    d = 2;
+    res = (a + b * c) / d - (b * d);
+    if ((res > 10) && (a != b)) || ((c <= 10) && !(d == 0)) then
+        print(res);
+        if (res * 2) >= 100 then
+            print(111)
+        else
+            print(222)
+        endif
+    else
+        print(333)
+    endif;
+    sum = 0;
+    count = 1;
+    while count <= 5 do
+        if (count - (count / 2) * 2) == 0 then
+            sum = sum + res * count
+        else
+            sum = sum - res / count
+        endif;
+        count = count + 1
+    endwhile;
+    print(sum);
+    return(0)
+endfun

@@ -1,0 +1,28 @@
+fun int main()
+    var int x, y, z, res, limit, count;
+    x = 2;
+    y = 3;
+    z = 4;
+    res = x * y * 2;
+    print(res);
+    res = (x + y) * (z - 2);
+    print(res);
+    if (res > 20) && !(x == y) || (z * 2 < 10) then
+        print(111)
+    else
+        print(222)
+    endif;
+    
+    limit = res / 2;
+    count = 1;
+    while count <= limit do
+        if (count - (count / 2) * 2) == 0 then
+            res = res + count
+        else
+            res = res - count * 2
+        endif;
+        count = count + 1
+    endwhile;
+    print(res);
+    return(0)
+endfun
