@@ -1,87 +1,58 @@
-// =============================================================================
-// main.cpp — Punto de entrada del compilador
-// =============================================================================
-// Flujo de compilación:
-//   1. Leer el archivo fuente (.fun)
-//   2. Scanner  → token stream
-//   3. Parser   → AST
-//   4. TypeChecker (dentro de GenCodeVisitor::generar)  → análisis semántico
-//   5. GenCodeVisitor → emite código x86-64 AT&T en un archivo .s
-//
-// Uso:
-//   ./compilador <archivo.fun>
-//
-// Produce:
-//   <archivo>.s  — ensamblador listo para ensamblar con gcc/as
-// =============================================================================
-
-#include <fstream>
 #include <iostream>
+#include <fstream>
 #include <string>
-#include "ast.h"
-#include "parser.h"
 #include "scanner.h"
+#include "parser.h"
+#include "ast.h"
 #include "visitor.h"
 
+using namespace std;
+
 int main(int argc, const char* argv[]) {
-    // ---- Validar argumentos ----
+    // Verificar número de argumentos
     if (argc != 2) {
-        std::cerr << "Uso: " << argv[0] << " <archivo_de_entrada>\n";
+        cout << "Número incorrecto de argumentos.\n";
+        cout << "Uso: " << argv[0] << " <archivo_de_entrada>" << endl;
         return 1;
     }
 
-    // ---- Leer archivo fuente ----
-    std::ifstream infile(argv[1]);
+    // Abrir archivo de entrada
+    ifstream infile(argv[1]);
     if (!infile.is_open()) {
-        std::cerr << "Error: no se pudo abrir el archivo '" << argv[1] << "'\n";
+        cout << "No se pudo abrir el archivo: " << argv[1] << endl;
         return 1;
     }
 
-    std::string input, line;
-    while (std::getline(infile, line))
+    // Leer contenido completo del archivo en un string
+    string input, line;
+    while (getline(infile, line)) {
         input += line + '\n';
+    }
     infile.close();
 
-    // ---- Análisis léxico + sintáctico ----
-    Scanner scanner(input.c_str());
-    Parser  parser(&scanner);
+    // Crear instancias de Scanner 
+    Scanner scanner1(input.c_str());
+    Scanner scanner2(input.c_str());
 
-    Program* program = nullptr;
+    // Tokens
+    ejecutar_scanner(&scanner1, argv[1]);
+
+    // Crear instancias de Parser
+    Parser parser(&scanner2);
+
+    // Parsear y generar AST
+    Program* ast = nullptr;
+    
     try {
-        program = parser.parseProgram();
+        ast = parser.parseProgram();
     } catch (const std::exception& e) {
-        std::cerr << e.what() << "\n";
-        return 1;
+        cerr << "Error al parsear: " << e.what() << endl;
+        ast = nullptr; 
     }
 
-    // ---- Construir nombre del archivo de salida ----
-    std::string inputFile(argv[1]);
-    size_t dotPos = inputFile.find_last_of('.');
-    std::string baseName   = (dotPos == std::string::npos) ? inputFile
-                                                           : inputFile.substr(0, dotPos);
-    std::string outputFile = baseName + ".s";
+    cout << "Codigo x86"<< endl;
+    GencodeVisitor code;
+    code.gencode(ast);
 
-    std::ofstream outfile(outputFile);
-    if (!outfile.is_open()) {
-        std::cerr << "Error: no se pudo crear el archivo de salida '" << outputFile << "'\n";
-        delete program;
-        return 1;
-    }
-
-    // ---- Análisis semántico + generación de código ----
-    try {
-        std::cout << "Generando código ensamblador en '" << outputFile << "'...\n";
-        GenCodeVisitor codegen(outfile);
-        codegen.generar(program);
-        std::cout << "Compilación exitosa.\n";
-    } catch (const std::exception& e) {
-        std::cerr << e.what() << "\n";
-        outfile.close();
-        delete program;
-        return 1;
-    }
-
-    outfile.close();
-    delete program;
     return 0;
 }

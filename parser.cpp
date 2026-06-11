@@ -1,34 +1,30 @@
-// =============================================================================
-// parser.cpp — Implementación del Parser (analizador sintáctico descendente)
-// =============================================================================
-
 #include <iostream>
 #include <stdexcept>
-#include <string>
+#include "token.h"
+#include "scanner.h"
 #include "ast.h"
 #include "parser.h"
-#include "scanner.h"
-#include "token.h"
 
-// =============================================================================
-// Constructor
-// =============================================================================
+using namespace std;
 
-Parser::Parser(Scanner* sc) : scanner(sc), previous(nullptr) {
+// =============================
+// Métodos de la clase Parser
+// =============================
+
+Parser::Parser(Scanner* sc) : scanner(sc) {
+    previous = nullptr;
     current = scanner->nextToken();
     if (current->type == Token::ERR) {
-        throw std::runtime_error(
-            "Error léxico: carácter no reconocido '" + current->text + "'"
-        );
+        throw runtime_error("Error léxico");
     }
 }
 
-// =============================================================================
-// Primitivas de consumo de tokens
-// =============================================================================
-
-bool Parser::isAtEnd() {
-    return current->type == Token::END;
+bool Parser::match(Token::Type ttype) {
+    if (check(ttype)) {
+        advance();
+        return true;
+    }
+    return false;
 }
 
 bool Parser::check(Token::Type ttype) {
@@ -42,363 +38,223 @@ bool Parser::advance() {
         if (previous) delete previous;
         current = scanner->nextToken();
         previous = temp;
-        if (current->type == Token::ERR) {
-            throw std::runtime_error(
-                "Error léxico: carácter no reconocido '" + current->text + "'"
-            );
+
+        if (check(Token::ERR)) {
+            throw runtime_error("Error lexico");
         }
         return true;
     }
     return false;
 }
 
-bool Parser::match(Token::Type ttype) {
-    if (check(ttype)) {
-        advance();
-        return true;
-    }
-    return false;
+bool Parser::isAtEnd() {
+    return (current->type == Token::END);
 }
 
-// =============================================================================
-// Reporte de errores
-// =============================================================================
 
-// error — construye un mensaje indicando qué se esperaba vs. qué se encontró.
-void Parser::error(const std::string& expected) {
-    std::string found;
-    if (isAtEnd()) {
-        found = "fin de entrada";
-    } else {
-        found = Token::typeName(current->type);
-        if (!current->text.empty())
-            found += " '" + current->text + "'";
-    }
-    throw std::runtime_error(
-        "Error sintáctico: se esperaba " + expected + ", pero se encontró " + found
-    );
-}
-
-// expect — consume el token si coincide; si no, lanza error descriptivo.
-void Parser::expect(Token::Type ttype) {
-    if (!match(ttype))
-        error(Token::typeName(ttype));
-}
-
-// =============================================================================
+// =============================
 // Reglas gramaticales
-// =============================================================================
+// =============================
 
-// -----------------------------------------------------------------------------
-// Program → VarDec* FunDec*
-// -----------------------------------------------------------------------------
 Program* Parser::parseProgram() {
     Program* p = new Program();
-
-    // Declaraciones globales de variables
-    while (check(Token::VAR)) {
-        p->vdlist.push_back(parseVarDec());
-        // Las VarDec globales se separan con ';'
-        if (check(Token::FUN) || isAtEnd()) break;
-        expect(Token::SEMICOL);
+    p->add(parseStm());
+    while(match(Token::SEMICOL)){
+        p->add(parseStm());
     }
-
-    // Declaraciones de funciones
-    while (check(Token::FUN)) {
-        p->fdlist.push_back(parseFunDec());
-    }
-
-    // Al terminar debe haberse consumido toda la entrada
     if (!isAtEnd()) {
-        error("declaración de función ('fun') o fin de entrada");
+        throw runtime_error("Error sintáctico");
     }
-
-    std::cout << "Parser exitoso" << std::endl;
+    
+    cout << "Parseo exitoso" << endl;
     return p;
 }
 
-// -----------------------------------------------------------------------------
-// VarDec → 'var' ID ID (',' ID)*
-//   Primer ID = tipo, siguientes IDs = nombres de variables
-// -----------------------------------------------------------------------------
-VarDec* Parser::parseVarDec() {
-    VarDec* vd = new VarDec();
-
-    expect(Token::VAR);
-
-    // Tipo
-    if (!match(Token::ID))
-        error("nombre de tipo después de 'var'");
-    vd->type = previous->text;
-
-    // Al menos un nombre de variable
-    if (!match(Token::ID))
-        error("nombre de variable después del tipo '" + vd->type + "'");
-    vd->vars.push_back(previous->text);
-
-    // Más variables separadas por coma
-    while (match(Token::COMA)) {
-        if (!match(Token::ID))
-            error("nombre de variable después de ','");
-        vd->vars.push_back(previous->text);
+list<Stm*> Parser::parseBody() {
+    list<Stm*> body;
+    body.push_back(parseStm());
+    while (match(Token::SEMICOL)) {
+        body.push_back(parseStm());
     }
-
-    return vd;
+    return body;
 }
 
-// -----------------------------------------------------------------------------
-// FunDec → 'fun' ID ID '(' Params ')' Body 'endfun'
-//   Primer ID = tipo de retorno, segundo ID = nombre de función
-// -----------------------------------------------------------------------------
-FunDec* Parser::parseFunDec() {
-    FunDec* fd = new FunDec();
-
-    expect(Token::FUN);
-
-    // Tipo de retorno
-    if (!match(Token::ID))
-        error("tipo de retorno después de 'fun'");
-    fd->tipo = previous->text;
-
-    // Nombre de la función
-    if (!match(Token::ID))
-        error("nombre de función después del tipo '" + fd->tipo + "'");
-    fd->nombre = previous->text;
-
-    // Parámetros formales
-    expect(Token::LPAREN);
-    while (check(Token::ID)) {
-        // Tipo del parámetro
-        match(Token::ID);
-        fd->Ptipos.push_back(previous->text);
-
-        // Nombre del parámetro
-        if (!match(Token::ID))
-            error("nombre de parámetro después del tipo '" + previous->text + "'");
-        fd->Pnombres.push_back(previous->text);
-
-        // Coma opcional entre parámetros
-        if (check(Token::RPAREN)) break;
-        if (!match(Token::COMA))
-            error("',' o ')' en la lista de parámetros de '" + fd->nombre + "'");
-    }
-    expect(Token::RPAREN);
-
-    // Cuerpo
-    fd->cuerpo = parseBody();
-
-    // Aceptar 'endfun' o fin de archivo (tolerancia a endfun faltante)
-    if (!match(Token::ENDFUN) && !isAtEnd()) {
-        error("'endfun' para cerrar la función '" + fd->nombre + "'");
-    }
-
-    return fd;
-}
-
-// -----------------------------------------------------------------------------
-// Body → VarDec* Stm (';' Stm)*
-// -----------------------------------------------------------------------------
-Body* Parser::parseBody() {
-    Body* b = new Body();
-
-    // Declaraciones locales (separadas por ';'; el ';' final es opcional)
-    while (check(Token::VAR)) {
-        b->declarations.push_back(parseVarDec());
-        if (!match(Token::SEMICOL)) break;
-    }
-
-    // Función auxiliar local: ¿el token actual puede iniciar un statement?
-    // Un body termina cuando llega endif/endwhile/endfun/else/END.
-    auto isBodyTerminator = [&]() {
-        return check(Token::ENDIF)   || check(Token::ENDWHILE) ||
-               check(Token::ENDFUN)  || check(Token::ELSE)     || isAtEnd();
-    };
-
-    auto isStmStart = [&]() {
-        return check(Token::ID)     || check(Token::PRINT)  ||
-               check(Token::RETURN) || check(Token::IF)     ||
-               check(Token::WHILE);
-    };
-
-    // Al menos un statement
-    if (!isBodyTerminator())
-        b->StmList.push_back(parseStm());
-
-    // Statements adicionales:
-    // Se separan por ';', pero el ';' es opcional después de un bloque
-    // estructurado (if/while) porque estos tienen su propio terminador.
-    // Algoritmo: consumir ';' si existe; luego, si hay más statements, parsear.
-    while (true) {
-        // Consumir ';' opcional
-        match(Token::SEMICOL);
-
-        // Fin del body
-        if (isBodyTerminator()) break;
-
-        // Si hay algo que parsear, parsearlo
-        if (isStmStart()) {
-            b->StmList.push_back(parseStm());
-        } else {
-            break;
-        }
-    }
-
-    return b;
-}
-
-// -----------------------------------------------------------------------------
-// Stm → AssignStm | PrintStm | ReturnStm | IfStm | WhileStm
-// -----------------------------------------------------------------------------
 Stm* Parser::parseStm() {
-    // ---- Asignación: ID '=' Exp ----
-    if (match(Token::ID)) {
-        std::string variable = previous->text;
-        if (!match(Token::ASSIGN))
-            error("'=' después del identificador '" + variable + "'");
-        Exp* e = parseCE();
-        return new AssignStm(variable, e);
+    Stm* a;
+    Exp* e;
+    string variable;
+    if(match(Token::ID)){
+        variable = previous->text;
+        match(Token::ASSIGN);
+        e = parseCE();
+        return new AssignStm(variable,e);
     }
-
-    // ---- Print: 'print' '(' Exp ')' ----
-    if (match(Token::PRINT)) {
-        expect(Token::LPAREN);
-        Exp* e = parseCE();
-        expect(Token::RPAREN);
+    else if(match(Token::PRINT)){
+        match(Token::LPAREN);
+        e = parseCE();
+        match(Token::RPAREN);
         return new PrintStm(e);
     }
-
-    // ---- Return: 'return' '(' Exp ')' ----
-    if (match(Token::RETURN)) {
-        ReturnStm* r = new ReturnStm();
-        expect(Token::LPAREN);
-        r->e = parseCE();
-        expect(Token::RPAREN);
-        return r;
+    else if (match(Token::IF)) {
+        IfStm* ifstm = new IfStm();
+        ifstm->e = parseCE();
+        match(Token::THEN);
+        ifstm->cuerpo1 = parseBody();
+        if (match(Token::ELSE)) {
+            ifstm->cuerpo2 = parseBody();
+        }
+        match(Token::ENDIF);
+        return ifstm;
+    }
+    else if (match(Token::WHILE)) {
+        WhileStm* whilestm = new WhileStm();
+        whilestm->e = parseCE();
+        match(Token::DO);
+        whilestm->cuerpo = parseBody();
+        match(Token::ENDWHILE);
+        return whilestm;
+    }
+    else if (match(Token::BREAK)) {
+        return new BreakStm();
+    }
+    else if (match(Token::DOWHILE)) {
+        DoWhileStm* dostm = new DoWhileStm();
+        dostm->cuerpo = parseBody();
+        match(Token::ENDDO);
+        dostm->e = parseCE();
+        return dostm;
+    }
+    else if (match(Token::SWITCH)) {
+        SwitchStm* sw = new SwitchStm();
+        sw->e = parseCE();
+        // Parsear cases
+        while (match(Token::CASE)) {
+            SwitchCase sc;
+            if (!match(Token::NUM)) {
+                throw runtime_error("Error sintáctico: se esperaba un número después de case");
+            }
+            sc.value = stoi(previous->text);
+            match(Token::COLON);
+            sc.cuerpo = parseBody();
+            sw->cases.push_back(sc);
+        }
+        // Parsear default opcional
+        if (match(Token::DEFAULT)) {
+            match(Token::COLON);
+            sw->defaultBody = parseBody();
+            sw->hasDefault = true;
+        }
+        match(Token::ENDSWITCH);
+        return sw;
     }
 
-    // ---- If: 'if' CE 'then' Body ('else' Body)? 'endif' ----
-    if (match(Token::IF)) {
-        Exp*  cond = parseCE();
-        Body* tb   = nullptr;
-        Body* fb   = nullptr;
-
-        if (!match(Token::THEN))
-            error("'then' después de la condición del 'if'");
-        tb = parseBody();
-
-        if (match(Token::ELSE))
-            fb = parseBody();
-
-        if (!match(Token::ENDIF))
-            error("'endif' para cerrar el bloque 'if'");
-
-        return new IfStm(cond, tb, fb);
+    else{
+        throw runtime_error("Error sintáctico");
     }
-
-    // ---- While: 'while' CE 'do' Body 'endwhile' ----
-    if (match(Token::WHILE)) {
-        Exp* cond = parseCE();
-
-        if (!match(Token::DO))
-            error("'do' después de la condición del 'while'");
-
-        Body* b = parseBody();
-
-        if (!match(Token::ENDWHILE))
-            error("'endwhile' para cerrar el bloque 'while'");
-
-        return new WhileStm(cond, b);
-    }
-
-    // ---- Sin coincidencia ----
-    error("inicio de sentencia: identificador, 'print', 'return', 'if' o 'while'");
-    return nullptr; // inalcanzable; silencia el warning del compilador
+    return a;
 }
 
-// =============================================================================
-// Reglas de expresiones (precedencia ascendente)
-// =============================================================================
-
-// CE → BE ('<' BE)?
 Exp* Parser::parseCE() {
-    Exp* l = parseBE();
-    if (match(Token::LE)) {
-        Exp* r = parseBE();
-        l = new BinaryExp(l, r, LE_OP);
+    return parseLE();
+}
+
+// LE → LA ('||' LA)*
+Exp* Parser::parseLE() {
+    Exp* l = parseLA();
+    while (match(Token::OR)) {
+        Exp* r = parseLA();
+        l = new BinaryExp(l, r, OR_OP);
     }
     return l;
 }
 
-// BE → E (('+' | '-') E)*
+// LA → RE ('&&' RE)*
+Exp* Parser::parseLA() {
+    Exp* l = parseRE();
+    while (match(Token::AND)) {
+        Exp* r = parseRE();
+        l = new BinaryExp(l, r, AND_OP);
+    }
+    return l;
+}
+
+// RE → BE (('<' | '>' | '<=' | '>=' | '==' | '!=') BE)?
+Exp* Parser::parseRE() {
+    Exp* l = parseBE();
+    if (match(Token::LE) || match(Token::GT) || match(Token::LE_EQ) || 
+        match(Token::GE) || match(Token::EQ) || match(Token::NE)) {
+        BinaryOp op;
+        if (previous->type == Token::LE)       op = LE_OP;
+        else if (previous->type == Token::GT)  op = GT_OP;
+        else if (previous->type == Token::LE_EQ) op = LE_EQ_OP;
+        else if (previous->type == Token::GE)  op = GE_OP;
+        else if (previous->type == Token::EQ)  op = EQ_OP;
+        else                                   op = NE_OP;
+        Exp* r = parseBE();
+        l = new BinaryExp(l, r, op);
+    }
+    return l;
+}
+
 Exp* Parser::parseBE() {
     Exp* l = parseE();
     while (match(Token::PLUS) || match(Token::MINUS)) {
-        BinaryOp op = (previous->type == Token::PLUS) ? PLUS_OP : MINUS_OP;
+        BinaryOp op;
+        if (previous->type == Token::PLUS){
+            op = PLUS_OP;
+        }
+        else{
+            op = MINUS_OP;
+        }
         Exp* r = parseE();
         l = new BinaryExp(l, r, op);
     }
     return l;
 }
 
-// E → T (('*' | '/') T)*
 Exp* Parser::parseE() {
     Exp* l = parseT();
     while (match(Token::MUL) || match(Token::DIV)) {
-        BinaryOp op = (previous->type == Token::MUL) ? MUL_OP : DIV_OP;
+        BinaryOp op;
+        if (previous->type == Token::MUL){
+            op = MUL_OP;
+        }
+        else{
+            op = DIV_OP;
+        }
         Exp* r = parseT();
         l = new BinaryExp(l, r, op);
     }
     return l;
 }
 
-// T → F ('**' F)?
 Exp* Parser::parseT() {
     Exp* l = parseF();
     if (match(Token::POW)) {
+        BinaryOp op = POW_OP;
         Exp* r = parseF();
-        l = new BinaryExp(l, r, POW_OP);
+        l = new BinaryExp(l, r, op);
     }
     return l;
 }
 
-// F → NUM | 'true' | 'false' | '(' CE ')' | ID ('(' Args ')')?
 Exp* Parser::parseF() {
-    // Número literal
-    if (match(Token::NUM))
-        return new NumberExp(std::stoi(previous->text));
-
-    // Booleanos como enteros
-    if (match(Token::TRUE))
-        return new NumberExp(1);
-    if (match(Token::FALSE))
-        return new NumberExp(0);
-
-    // Expresión entre paréntesis
-    if (match(Token::LPAREN)) {
-        Exp* e = parseCE();
-        expect(Token::RPAREN);
+    Exp* e; 
+    if (match(Token::NUM)) {
+        return new NumberExp(stoi(previous->text));
+    } 
+    else if (match(Token::LPAREN))
+    {
+        e = parseCE();
+        match(Token::RPAREN);
         return e;
     }
 
-    // Identificador o llamada a función
-    if (match(Token::ID)) {
-        std::string nom = previous->text;
-        if (check(Token::LPAREN)) {
-            // Llamada a función: ID '(' (CE (',' CE)*)? ')'
-            advance(); // consume '('
-            FcallExp* fcall = new FcallExp();
-            fcall->nombre = nom;
-            if (!check(Token::RPAREN)) {
-                fcall->argumentos.push_back(parseCE());
-                while (match(Token::COMA))
-                    fcall->argumentos.push_back(parseCE());
-            }
-            expect(Token::RPAREN);
-            return fcall;
-        }
-        return new IdExp(nom);
+    else if (match(Token::ID))
+    {   
+        return new IdExp(previous->text);
     }
-
-    error("expresión: número, identificador, 'true', 'false' o '('");
-    return nullptr; // inalcanzable
+    else {
+        throw runtime_error("Error sintáctico");
+    }
 }

@@ -1,58 +1,30 @@
-#ifndef PARSER_H
+#ifndef PARSER_H       
 #define PARSER_H
 
-// =============================================================================
-// parser.h — Definición del Parser (analizador sintáctico)
-// =============================================================================
-// Implementa un parser descendente recursivo (LL) que consume tokens del
-// Scanner y construye el Árbol de Sintaxis Abstracta (AST).
-//
-// Gramática soportada (simplificada):
-//   Program   → VarDec* FunDec*
-//   FunDec    → 'fun' ID ID '(' Params ')' Body 'endfun'
-//   Body      → VarDec* Stm (';' Stm)*
-//   VarDec    → 'var' ID ID (',' ID)*
-//   Stm       → AssignStm | PrintStm | ReturnStm | IfStm | WhileStm
-//   Exp       → CE | BE | E | T | F
-// =============================================================================
-
-#include "scanner.h"
-#include "ast.h"
+#include "scanner.h"    // Incluye la definición del escáner (provee tokens al parser)
+#include "ast.h"        // Incluye las definiciones para construir el Árbol de Sintaxis Abstracta (AST)
 
 class Parser {
 private:
-    Scanner* scanner;           // Fuente de tokens
-    Token*   current;           // Token actual (lookahead)
-    Token*   previous;          // Token anterior (ya consumido)
-
-    // ---- Primitivas de consumo ----
-    bool match(Token::Type ttype);  // Consume el token si coincide
-    bool check(Token::Type ttype);  // Verifica sin consumir
-    bool advance();                 // Avanza al siguiente token
-    bool isAtEnd();                 // ¿Llegamos al END?
-
-    // ---- Reporte de errores ----
-    // Lanza una excepción con mensaje contextual indicando qué se esperaba
-    // y cuál token se encontró.
-    void error(const std::string& expected);
-
-    // Versión que exige que el token actual sea 'ttype'; si no, lanza error.
-    void expect(Token::Type ttype);
-
+    Scanner* scanner;       // Puntero al escáner, de donde se leen los tokens
+    Token *current, *previous; // Punteros al token actual y al anterior
+    bool match(Token::Type ttype);   // Verifica si el token actual coincide con un tipo esperado y avanza si es así
+    bool check(Token::Type ttype);   // Comprueba si el token actual es de cierto tipo, sin avanzar
+    bool advance();                  // Avanza al siguiente token
+    bool isAtEnd();                  // Comprueba si ya se llegó al final de la entrada
 public:
-    Parser(Scanner* scanner);
-
-    // ---- Reglas de la gramática ----
-    Program* parseProgram();
-    FunDec*  parseFunDec();
-    Body*    parseBody();
-    VarDec*  parseVarDec();
-    Stm*     parseStm();
-    Exp*     parseCE();     // Comparison Expression: BE ('<' BE)?
-    Exp*     parseBE();     // Binary Expression: E (('+' | '-') E)*
-    Exp*     parseE();      // Expression: T (('*' | '/') T)*
-    Exp*     parseT();      // Term: F ('**' F)?
-    Exp*     parseF();      // Factor: NUM | ID | '(' CE ')' | FcallExp
+    Parser(Scanner* scanner);       
+    Program* parseProgram();             // Punto de entrada: analiza un programa completo
+    Stm* parseStm();
+    list<Stm*> parseBody();              // Parsea un bloque de sentencias separadas por ;
+    Exp* parseCE();                   // Comparación / Expresión relacional
+    Exp* parseLE();                   // Lógica: OR
+    Exp* parseLA();                   // Lógica: AND
+    Exp* parseRE();                   // Relacional: <, >, <=, >=, ==, !=
+    Exp* parseBE();                   // Suma / Resta
+    Exp* parseE();                   // Multiplicación / División
+    Exp* parseT();                   // Potencia
+    Exp* parseF();                   // Factor: número, id, paréntesis
 };
 
-#endif // PARSER_H
+#endif // PARSER_H      

@@ -1,17 +1,12 @@
-// =============================================================================
-// ast.cpp — Implementación de los nodos del AST
-// =============================================================================
-
 #include "ast.h"
 #include <iostream>
 
-// =============================================================================
-// Exp
-// =============================================================================
+using namespace std;
 
+// ------------------ Exp ------------------
 Exp::~Exp() {}
 
-std::string Exp::binopToChar(BinaryOp op) {
+string Exp::binopToChar(BinaryOp op) {
     switch (op) {
         case PLUS_OP:  return "+";
         case MINUS_OP: return "-";
@@ -19,85 +14,61 @@ std::string Exp::binopToChar(BinaryOp op) {
         case DIV_OP:   return "/";
         case POW_OP:   return "**";
         case LE_OP:    return "<";
+        case GT_OP:    return ">";
+        case LE_EQ_OP: return "<=";
+        case GE_OP:    return ">=";
+        case EQ_OP:    return "==";
+        case NE_OP:    return "!=";
+        case AND_OP:   return "&&";
+        case OR_OP:    return "||";
         default:       return "?";
     }
 }
 
-// =============================================================================
-// BinaryExp
-// =============================================================================
-
+// ------------------ BinaryExp ------------------
 BinaryExp::BinaryExp(Exp* l, Exp* r, BinaryOp o)
     : left(l), right(r), op(o) {}
 
+    
 BinaryExp::~BinaryExp() {
     delete left;
     delete right;
 }
 
-// =============================================================================
-// NumberExp
-// =============================================================================
 
+
+// ------------------ NumberExp ------------------
 NumberExp::NumberExp(int v) : value(v) {}
 
 NumberExp::~NumberExp() {}
 
-// =============================================================================
-// IdExp
-// =============================================================================
 
-IdExp::IdExp(const std::string& v) : value(v) {}
+// ------------------idExp ------------------
+IdExp::IdExp(string v) : value(v) {}
 
 IdExp::~IdExp() {}
 
-// =============================================================================
-// Stm
-// =============================================================================
+//////////////////////////
 
-Stm::~Stm() {}
+Stm::~Stm(){}
 
-// =============================================================================
-// AssignStm
-// =============================================================================
+PrintStm::~PrintStm(){}
 
-AssignStm::AssignStm(const std::string& variable, Exp* expresion)
-    : id(variable), e(expresion) {}
+AssignStm::~AssignStm(){}
 
-AssignStm::~AssignStm() {}
+Program::~Program(){}
 
-// =============================================================================
-// PrintStm
-// =============================================================================
+PrintStm::PrintStm(Exp* expresion){
+    e=expresion;
+}
 
-PrintStm::PrintStm(Exp* expresion) : e(expresion) {}
+AssignStm::AssignStm(string variable,Exp* expresion){
+    id = variable;
+    e = expresion;
+}
 
-PrintStm::~PrintStm() {}
+Program::Program(){}
 
-// =============================================================================
-// IfStm / WhileStm
-// =============================================================================
-
-IfStm::IfStm(Exp* c, Body* t, Body* e)
-    : condition(c), then(t), els(e) {}
-
-WhileStm::WhileStm(Exp* c, Body* t)
-    : condition(c), b(t) {}
-
-// =============================================================================
-// VarDec
-// =============================================================================
-
-VarDec::VarDec() {}
-
-VarDec::~VarDec() {}
-
-// =============================================================================
-// Body
-// =============================================================================
-
-Body::Body()
-    : declarations(std::list<VarDec*>()),
-      StmList(std::list<Stm*>()) {}
-
-Body::~Body() {}
+void Program::add(Stm* a){
+    slist.push_back(a);
+}

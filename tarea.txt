@@ -1,1 +1,8 @@
-Se debe extender el compilador desarrollado 
+1. Solucionar el anidamiento
+2. Utilizar body
+3. Break
+4. Operadores lógicos y de relación
+5. Do while y switch
+6. No preocuparse por la pila. 
+
+Para la prueba escrita se debe conocer: la implementación y sentencias x86.

@@ -1,96 +1,68 @@
 #ifndef TOKEN_H
 #define TOKEN_H
 
-// =============================================================================
-// token.h — Definición de la clase Token y sus tipos
-// =============================================================================
-// Representa la unidad léxica mínima producida por el Scanner.
-// Cada Token tiene un tipo (Type) y el texto literal del lexema.
-// =============================================================================
-
-#include <ostream>
 #include <string>
+#include <ostream>
+
+using namespace std;
 
 class Token {
 public:
-    // -------------------------------------------------------------------------
-    // Tipos de token reconocidos por el lenguaje
-    // -------------------------------------------------------------------------
+    // Tipos de token
     enum Type {
-        // Operadores aritméticos
-        PLUS,       // +
-        MINUS,      // -
-        MUL,        // *
-        DIV,        // /
-        POW,        // **
-
-        // Delimitadores
-        LPAREN,     // (
-        RPAREN,     // )
-        SEMICOL,    // ;
-        COMA,       // ,
-
-        // Operadores relacionales
-        LE,         // <
-
-        // Operadores de asignación
-        ASSIGN,     // =
-
-        // Literales
-        NUM,        // Número entero
-        TRUE,       // true
-        FALSE,      // false
-
-        // Identificadores y palabras reservadas
-        ID,         // Identificador de usuario
-        SQRT,       // sqrt
-        PRINT,      // print
-
-        // Control de flujo
-        IF,         // if
-        THEN,       // then
-        ELSE,       // else
-        ENDIF,      // endif
-        WHILE,      // while
-        DO,         // do
-        ENDWHILE,   // endwhile
-
-        // Declaraciones
-        VAR,        // var
-
-        // Funciones
-        FUN,        // fun
-        ENDFUN,     // endfun
-        RETURN,     // return
-
-        // Especiales
-        ERR,        // Carácter no reconocido (error léxico)
-        END         // Fin de la entrada
+        PLUS,    // +
+        MINUS,   // -
+        MUL,     // *
+        DIV,     // /
+        POW,     // **
+        LPAREN,  // (
+        RPAREN,  // )
+        SQRT,    // sqrt
+        NUM,     // Número
+        ERR,     // Error
+        ID,      // ID
+        LE,      // <
+        GT,      // >
+        LE_EQ,   // <=
+        GE,      // >=
+        EQ,      // ==
+        NE,      // !=
+        AND,     // &&
+        OR,      // ||
+        NOT,     // !
+        SEMICOL,    
+        ASSIGN,
+        COLON,   // :
+        PRINT,
+        IF,
+        WHILE,
+        DO,
+        THEN,
+        ENDIF,
+        ENDWHILE,
+        ELSE,
+        BREAK,
+        DOWHILE,   // dowhile
+        ENDDO,     // enddo
+        SWITCH,    // switch
+        CASE,      // case
+        DEFAULT,   // default
+        ENDSWITCH, // endswitch
+        END      // Fin de entrada
     };
 
-    // -------------------------------------------------------------------------
-    // Atributos públicos
-    // -------------------------------------------------------------------------
-    Type        type;   // Tipo del token
-    std::string text;   // Texto literal del lexema
+    // Atributos
+    Type type;
+    string text;
 
-    // -------------------------------------------------------------------------
     // Constructores
-    // -------------------------------------------------------------------------
     Token(Type type);
     Token(Type type, char c);
-    Token(Type type, const std::string& source, int first, int last);
+    Token(Type type, const string& source, int first, int last);
 
-    // -------------------------------------------------------------------------
-    // Nombre legible del tipo (útil para mensajes de error)
-    // -------------------------------------------------------------------------
-    static std::string typeName(Type t);
-
-    // -------------------------------------------------------------------------
-    // Operadores de salida
-    // -------------------------------------------------------------------------
-    friend std::ostream& operator<<(std::ostream& outs, const Token& tok);
-    friend std::ostream& operator<<(std::ostream& outs, const Token* tok);
+    // Sobrecarga de operadores de salida
+    friend ostream& operator<<(ostream& outs, const Token& tok);
+    friend ostream& operator<<(ostream& outs, const Token* tok);
 };
 
 #endif // TOKEN_H

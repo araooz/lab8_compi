@@ -1,206 +1,155 @@
 #ifndef AST_H
 #define AST_H
 
-// =============================================================================
-// ast.h — Definición del Árbol de Sintaxis Abstracta (AST)
-// =============================================================================
-// Jerarquía de nodos:
-//
-//   Exp (abstracta)
-//     ├── NumberExp   — literal entero
-//     ├── IdExp       — variable
-//     ├── BinaryExp   — operación binaria (+, -, *, /, **, <)
-//     └── FcallExp    — llamada a función
-//
-//   Stm (abstracta)
-//     ├── AssignStm   — asignación: ID = Exp
-//     ├── PrintStm    — print(Exp)
-//     ├── ReturnStm   — return(Exp)
-//     ├── IfStm       — if CE then Body [else Body] endif
-//     └── WhileStm    — while CE do Body endwhile
-//
-//   VarDec            — var tipo var1, var2, ...
-//   Body              — VarDec* Stm*
-//   FunDec            — fun tipo nombre(params) Body endfun
-//   Program           — VarDec* FunDec*
-// =============================================================================
-
-#include <list>
-#include <ostream>
 #include <string>
+#include <unordered_map>
+#include <list>
 #include <vector>
+#include <ostream>
 
-class Visitor;
-class VarDec;
-class Body;
+using namespace std;
 
-// =============================================================================
-// Operadores binarios
-// =============================================================================
+class Visitor; 
 
-enum BinaryOp {
-    PLUS_OP,    // +
-    MINUS_OP,   // -
-    MUL_OP,     // *
-    DIV_OP,     // /
-    POW_OP,     // **
-    LE_OP       // <
+// Operadores binarios soportados
+enum BinaryOp { 
+    PLUS_OP, 
+    MINUS_OP, 
+    MUL_OP, 
+    DIV_OP,
+    POW_OP,
+    LE_OP,
+    GT_OP,
+    LE_EQ_OP,
+    GE_OP,
+    EQ_OP,
+    NE_OP,
+    AND_OP,
+    OR_OP
 };
 
-// =============================================================================
-// Expresiones
-// =============================================================================
-
+// Clase abstracta Exp
 class Exp {
 public:
     virtual int  accept(Visitor* visitor) = 0;
-    virtual ~Exp() = 0;
-    static std::string binopToChar(BinaryOp op);
+    virtual ~Exp() = 0;  // Destructor puro → clase abstracta
+    static string binopToChar(BinaryOp op);  // Conversión operador → string
 };
 
-// ---- Expresión binaria ----
+// Expresión binaria
 class BinaryExp : public Exp {
 public:
-    Exp*     left;
-    Exp*     right;
+    Exp* left;
+    Exp* right;
     BinaryOp op;
+    int accept(Visitor* visitor);
     BinaryExp(Exp* l, Exp* r, BinaryOp op);
-    int  accept(Visitor* visitor) override;
     ~BinaryExp();
+
 };
 
-// ---- Literal numérico entero ----
+// Expresión numérica
 class NumberExp : public Exp {
 public:
     int value;
+    int accept(Visitor* visitor);
     NumberExp(int v);
-    int  accept(Visitor* visitor) override;
     ~NumberExp();
 };
 
-// ---- Identificador (variable) ----
+// Expresión identificador
 class IdExp : public Exp {
 public:
-    std::string value;
-    IdExp(const std::string& v);
-    int  accept(Visitor* visitor) override;
+    string value;
+    int accept(Visitor* visitor);
+    IdExp(string v);
     ~IdExp();
 };
 
-// ---- Llamada a función ----
-class FcallExp : public Exp {
-public:
-    std::string          nombre;
-    std::vector<Exp*>    argumentos;
-    FcallExp() = default;
-    int  accept(Visitor* visitor) override;
-    ~FcallExp() = default;
-};
 
-// =============================================================================
-// Sentencias
-// =============================================================================
-
-class Stm {
+class Stm{
 public:
-    virtual int  accept(Visitor* visitor) = 0;
+    virtual int accept(Visitor* visitor) = 0;
     virtual ~Stm() = 0;
 };
 
-// ---- Asignación: ID = Exp ----
-class AssignStm : public Stm {
+class AssignStm: public Stm {
 public:
-    std::string id;
-    Exp*        e;
-    AssignStm(const std::string& id, Exp* e);
-    int  accept(Visitor* visitor) override;
+    string id;
+    Exp* e;
+    AssignStm(string, Exp*);
     ~AssignStm();
+    int accept(Visitor* visitor);
 };
 
-// ---- Impresión: print(Exp) ----
-class PrintStm : public Stm {
+class PrintStm: public Stm {
 public:
     Exp* e;
-    PrintStm(Exp* e);
-    int  accept(Visitor* visitor) override;
+    PrintStm(Exp*);
     ~PrintStm();
+    int accept(Visitor* visitor);
 };
 
-// ---- Retorno: return(Exp) ----
-class ReturnStm : public Stm {
+class IfStm: public Stm {
 public:
     Exp* e;
-    ReturnStm() {}
-    int  accept(Visitor* visitor) override;
-    ~ReturnStm() {}
+    list<Stm*> cuerpo1;
+    list<Stm*> cuerpo2;
+    IfStm(){};
+    ~IfStm(){};
+    int accept(Visitor* visitor);
 };
 
-// ---- Condicional: if CE then Body [else Body] endif ----
-class IfStm : public Stm {
+class WhileStm: public Stm {
 public:
-    Exp*  condition;
-    Body* then;
-    Body* els;      // Puede ser nullptr si no hay rama else
-    IfStm(Exp* condition, Body* then, Body* els);
-    int  accept(Visitor* visitor) override;
-    ~IfStm() {}
+    Exp* e;
+    list<Stm*> cuerpo;
+    WhileStm(){};
+    ~WhileStm(){};
+    int accept(Visitor* visitor);
 };
 
-// ---- Bucle: while CE do Body endwhile ----
-class WhileStm : public Stm {
+class BreakStm: public Stm {
 public:
-    Exp*  condition;
-    Body* b;
-    WhileStm(Exp* condition, Body* b);
-    int  accept(Visitor* visitor) override;
-    ~WhileStm() {}
+    BreakStm(){};
+    ~BreakStm(){};
+    int accept(Visitor* visitor);
 };
 
-// =============================================================================
-// Declaraciones y estructura del programa
-// =============================================================================
-
-// ---- Declaración de variables: var tipo var1, var2, ... ----
-class VarDec {
+class DoWhileStm: public Stm {
 public:
-    std::string            type;
-    std::list<std::string> vars;
-    VarDec();
-    int  accept(Visitor* visitor);
-    ~VarDec();
+    Exp* e;
+    list<Stm*> cuerpo;
+    DoWhileStm(){};
+    ~DoWhileStm(){};
+    int accept(Visitor* visitor);
 };
 
-// ---- Cuerpo: VarDec* Stm* ----
-class Body {
-public:
-    std::list<VarDec*> declarations;
-    std::list<Stm*>    StmList;
-    Body();
-    int  accept(Visitor* visitor);
-    ~Body();
+// Estructura para un case del switch
+struct SwitchCase {
+    int value;           // valor del case (número)
+    list<Stm*> cuerpo;   // sentencias del case
 };
 
-// ---- Declaración de función: fun tipo nombre(params) Body endfun ----
-class FunDec {
+class SwitchStm: public Stm {
 public:
-    std::string              nombre;
-    std::string              tipo;       // Tipo de retorno
-    Body*                    cuerpo;
-    std::vector<std::string> Ptipos;     // Tipos de los parámetros
-    std::vector<std::string> Pnombres;   // Nombres de los parámetros
-    FunDec() = default;
-    int  accept(Visitor* visitor);
-    ~FunDec() = default;
+    Exp* e;                         // expresión a evaluar
+    vector<SwitchCase> cases;        // lista de cases
+    list<Stm*> defaultBody;          // cuerpo del default (puede estar vacío)
+    bool hasDefault;
+    SwitchStm() : hasDefault(false) {};
+    ~SwitchStm(){};
+    int accept(Visitor* visitor);
 };
 
-// ---- Programa: VarDec* FunDec* ----
-class Program {
+
+class Program{
 public:
-    std::list<VarDec*> vdlist;
-    std::list<FunDec*> fdlist;
-    Program() = default;
-    int  accept(Visitor* visitor);
-    ~Program() = default;
+    list<Stm*> slist;
+    Program();
+    void add(Stm*);
+    ~Program();
+    int accept(Visitor* visitor);
 };
 
 #endif // AST_H
