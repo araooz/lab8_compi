@@ -1,8 +1,7 @@
-1. Solucionar el anidamiento
-2. Utilizar body
-3. Break
-4. Operadores lógicos y de relación
-5. Do while y switch
-6. No preocuparse por la pila. 
-
-Para la prueba escrita se debe conocer: la implementación y sentencias x86.
+Se debe extender el compilador desarrollado en los laboratorios anteriores incorporando las siguientes funcionalidades (algunas ya fueron ligeramente implementadas):
+- Implementar la estructura repetitiva *do-while*
+- Implementar la estructura de seleccion multiple *switch*
+- Implementar operadores relacionales y logicos
+- Considerar unicamente programas que contengan la funcion *main*
+- Considerar que todas las variables seran declaradas al inicio del programa
+- Una vez completada la implementacion, el compiladordebera ejectuar correctamente los diez casos de prueba (inputs) proporcionados. Para cada caso de prueba, se debera verificar que la salida generada coincida con la salida esperada.
