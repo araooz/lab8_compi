@@ -1,8 +1,38 @@
-fun int id(int x)
-    return(x)
-endfun
-
 fun int main()
-    print(id(42));
+    var int a, b, c, score, i, count;
+    a = 12;
+    b = 25;
+    c = 8;
+    score = 0;
+    if a < b then
+        if b > c then
+            if (a + c) == 20 then
+                score = 100;
+                if !(score == 0) then
+                    print(score)
+                endif
+            else
+                score = 50;
+                print(score)
+            endif
+        else
+            score = 25;
+            print(score)
+        endif
+    else
+        score = 10;
+        print(score)
+    endif;
+    
+    count = 1;
+    i = score / 10;
+    while count <= i do
+        if (count - (count / 3) * 3) == 0 then
+            print(count * 100)
+        else
+            print(count * 10)
+        endif;
+        count = count + 1
+    endwhile;
     return(0)
 endfun

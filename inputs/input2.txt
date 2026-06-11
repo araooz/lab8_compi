@@ -1,13 +1,40 @@
 fun int main()
-    var int a,b;
-    a = 0;
-    while a < 10 do 
-        b = 0;
-        while b < 10 do
-            print(a+b);
-            b = b + 1
+    var int i, j, k, total, limit, state;
+    i = 1;
+    total = 0;
+    while i <= 5 do
+        j = 1;
+        while j <= 5 do
+            k = i * j;
+            if k == 12 then
+                break
+            endif;
+            total = total + k;
+            j = j + 1
         endwhile;
-        a = a + 1
+        i = i + 1
     endwhile;
+    print(total);
+    limit = total / 10;
+    state = 1;
+    do
+        switch state
+        case 1
+            if total > 50 then
+                total = total - 5
+            else
+                total = total + 5
+            endif;
+            break
+        case 2
+            total = total * 2;
+            break
+        default
+            total = 999
+        endswitch;
+        state = state + 1;
+        print(total);
+    dowhile state <= limit
+    enddo;
     return(0)
 endfun

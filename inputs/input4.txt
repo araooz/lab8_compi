@@ -1,9 +1,40 @@
 fun int main()
-    var int i;
-    i = 0;
-    while i < 3 do
-        print(i);
-        i = i + 1
-    endwhile
+    var int limit, term1, term2, nextTerm, steps, val, factor, bonus;
+    limit = 6;
+    term1 = 1;
+    term2 = 2;
+    print(term1);
+    print(term2);
+    bonus = 0;
+    while limit > 2 do
+        nextTerm = term1 + term2;
+        term1 = term2;
+        term2 = nextTerm;
+        
+        val = nextTerm;
+        steps = 0;
+        while val != 1 do
+            if (val - (val / 2) * 2) == 0 then
+                val = val / 2
+            else
+                val = val * 3 + 1
+            endif;
+            steps = steps + 1;
+            if steps > 10 then
+                break
+            endif
+        endwhile;
+        print(steps);
+        
+        factor = steps * 2;
+        if factor > nextTerm then
+            bonus = bonus + factor - nextTerm
+        else
+            bonus = bonus + nextTerm - factor
+        endif;
+        
+        limit = limit - 1
+    endwhile;
+    print(bonus);
     return(0)
 endfun

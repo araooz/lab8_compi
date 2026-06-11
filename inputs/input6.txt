@@ -1,8 +1,40 @@
-fun int doble(int x)
-    return(x + x)
-endfun
-
 fun int main()
-    print(doble(21));
+    var int num, i, isprime, count, extra, val;
+    num = 2;
+    count = 0;
+    while num <= 10 do
+        i = 2;
+        isprime = 1;
+        while i * i <= num do
+            if (num - (num / i) * i) == 0 then
+                isprime = 0;
+                break
+            endif;
+            i = i + 1
+        endwhile;
+        switch isprime
+        case 1
+            count = count + num;
+            break
+        case 0
+            break
+        endswitch;
+        num = num + 1
+    endwhile;
+    print(count);
+    
+    extra = count / 3;
+    val = 1;
+    do
+        if (extra - (extra / 2) * 2) == 0 then
+            print(val * 111);
+            extra = extra - 1
+        else
+            print(val * 222);
+            extra = extra - 2
+        endif;
+        val = val + 1;
+    dowhile extra > 0
+    enddo;
     return(0)
 endfun

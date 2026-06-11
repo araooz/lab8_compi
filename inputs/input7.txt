@@ -1,12 +1,39 @@
-fun int fib(int n)
-    if n < 2 then
-        return(n)
-    else
-        return(fib(n-1) + fib(n-2))
-    endif
-endfun
-
 fun int main()
-    print(fib(10));
+    var int choice, i, sum, step, limit;
+    choice = 2;
+    sum = 0;
+    switch choice
+    case 1
+        i = 1;
+        do
+            sum = sum + i;
+            i = i + 1;
+        dowhile i <= 3
+        enddo;
+        break
+    case 2
+        i = 1;
+        do
+            sum = sum + (i * 2);
+            i = i + 1;
+        dowhile i <= 3
+        enddo;
+        break
+    default
+        sum = 999
+    endswitch;
+    print(sum);
+    
+    step = 1;
+    limit = sum / 3;
+    while step <= limit do
+        if (step - (step / 2) * 2) == 0 then
+            sum = sum - step
+        else
+            sum = sum + step * 3
+        endif;
+        step = step + 1
+    endwhile;
+    print(sum);
     return(0)
 endfun

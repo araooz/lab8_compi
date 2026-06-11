@@ -1,9 +1,43 @@
-fun int cond(int x)
-    if x < 4 then return(0) else return(1) endif
-endfun
-
 fun int main()
-    print(cond(5));
-    print(cond(3));
+    var int cmd, a, b, temp, fact, n, sum, limit;
+    cmd = 1;
+    sum = 0;
+    while cmd <= 3 do
+        switch cmd
+        case 1
+            a = 36;
+            b = 15;
+            while b != 0 do
+                temp = b;
+                b = a - (a / b) * b;
+                a = temp
+            endwhile;
+            print(a);
+            sum = sum + a;
+            break
+        case 2
+            n = 5;
+            fact = 1;
+            while n > 1 do
+                fact = fact * n;
+                n = n - 1
+            endwhile;
+            print(fact);
+            sum = sum + fact;
+            break
+        case 3
+            limit = 4;
+            do
+                sum = sum + limit * 10;
+                limit = limit - 1;
+            dowhile limit > 0
+            enddo;
+            break
+        default
+            print(0)
+        endswitch;
+        cmd = cmd + 1
+    endwhile;
+    print(sum);
     return(0)
 endfun

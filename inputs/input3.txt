@@ -1,10 +1,39 @@
 fun int main()
-    var int a;
-    a = 10;
-    if a < 5 then
-        print(1)
-    else
-        print(2)
-    endif
+    var int x, y, sum, temp;
+    x = 1;
+    sum = 0;
+    do
+        switch x
+        case 1
+            y = 1;
+            while y <= 3 do
+                sum = sum + y * 5;
+                y = y + 1
+            endwhile;
+            break
+        case 2
+            sum = sum + 20;
+            break
+        case 3
+            sum = sum + 30;
+            break
+        default
+            sum = sum + 99
+        endswitch;
+        x = x + 1;
+    dowhile x <= 4
+    enddo;
+    print(sum);
+    
+    temp = sum;
+    while temp > 50 do
+        if temp > 100 then
+            temp = temp / 2;
+            print(temp)
+        else
+            temp = temp - 15;
+            print(temp)
+        endif
+    endwhile;
     return(0)
 endfun
