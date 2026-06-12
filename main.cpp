@@ -34,24 +34,48 @@ int main(int argc, const char* argv[]) {
     Scanner scanner1(input.c_str());
     Scanner scanner2(input.c_str());
 
-    // Tokens
-    ejecutar_scanner(&scanner1, argv[1]);
-
-    // Crear instancias de Parser
-    Parser parser(&scanner2);
-
     // Parsear y generar AST
+    Parser parser(&scanner1);
     Program* ast = nullptr;
     
     try {
         ast = parser.parseProgram();
-    } catch (const std::exception& e) {
+    } catch (const exception& e) {
         cerr << "Error al parsear: " << e.what() << endl;
-        ast = nullptr; 
+        return 1;
     }
 
-    GencodeVisitor code;
-    code.gencode(ast);
+    // Construir nombre del archivo de salida (.s)
+    string inputFile(argv[1]);
+    size_t dotPos = inputFile.find_last_of('.');
+    string baseName = (dotPos == string::npos) ? inputFile : inputFile.substr(0, dotPos);
+    string outputFile = baseName + ".s";
 
+    ofstream outfile(outputFile);
+    if (!outfile.is_open()) {
+        cout << "No se pudo crear el archivo de salida: " << outputFile << endl;
+        delete ast;
+        return 1;
+    }
+
+    // Redirigir cout al archivo .s para la generación de código
+    streambuf* coutBuf = cout.rdbuf();
+    cout.rdbuf(outfile.rdbuf());
+
+    // Generar código ensamblador
+    try {
+        GencodeVisitor code;
+        code.gencode(ast);
+    } catch (const exception& e) {
+        cout.rdbuf(coutBuf);
+        cerr << "Error al generar código: " << e.what() << endl;
+        outfile.close();
+        delete ast;
+        return 1;
+    }
+
+    cout.rdbuf(coutBuf);
+    outfile.close();
+    delete ast;
     return 0;
 }
