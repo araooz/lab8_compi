@@ -50,7 +50,6 @@ int main(int argc, const char* argv[]) {
         ast = nullptr; 
     }
 
-    cout << "Codigo x86"<< endl;
     GencodeVisitor code;
     code.gencode(ast);
 

@@ -68,10 +68,15 @@ Token* Scanner::nextToken() {
         else if (lexema=="case") return new Token(Token::CASE, input, first, current - first);
         else if (lexema=="default") return new Token(Token::DEFAULT, input, first, current - first);
         else if (lexema=="endswitch") return new Token(Token::ENDSWITCH, input, first, current - first);
+        else if (lexema=="fun") return new Token(Token::FUN, input, first, current - first);
+        else if (lexema=="int") return new Token(Token::INT_TYPE, input, first, current - first);
+        else if (lexema=="var") return new Token(Token::VAR, input, first, current - first);
+        else if (lexema=="return") return new Token(Token::RETURN, input, first, current - first);
+        else if (lexema=="endfun") return new Token(Token::ENDFUN, input, first, current - first);
         else return new Token(Token::ID, input, first, current - first);
     }
     // Operadores
-    else if (strchr("+/-*();=<>:!|&", c)) {
+    else if (strchr("+/-*();=<>:!|&,", c)) {
         switch (c) {
             case '<': 
                 if (current+1 < input.length() && input[current+1]=='=') {
@@ -136,6 +141,7 @@ Token* Scanner::nextToken() {
             case ')': token = new Token(Token::RPAREN,c); break;
             case ':': token = new Token(Token::COLON, c); break;
             case ';': token = new Token(Token::SEMICOL,c); break;
+            case ',': token = new Token(Token::COMMA,c); break;
         }
         current++;
     }

@@ -58,15 +58,41 @@ bool Parser::isAtEnd() {
 
 Program* Parser::parseProgram() {
     Program* p = new Program();
+
+    // Parse: fun int main()
+    match(Token::FUN);
+    match(Token::INT_TYPE);
+    match(Token::ID);  // "main"
+    match(Token::LPAREN);
+    match(Token::RPAREN);
+
+    // Parse: var int a, b, c;
+    if (match(Token::VAR)) {
+        match(Token::INT_TYPE);
+        if (match(Token::ID)) {
+            p->varNames.push_back(previous->text);
+        }
+        while (match(Token::COMMA)) {
+            if (match(Token::ID)) {
+                p->varNames.push_back(previous->text);
+            }
+        }
+        match(Token::SEMICOL);
+    }
+
+    // Parse body: stm (; stm)*
     p->add(parseStm());
     while(match(Token::SEMICOL)){
         p->add(parseStm());
     }
+
+    // Parse: endfun
+    match(Token::ENDFUN);
+
     if (!isAtEnd()) {
         throw runtime_error("Error sintáctico");
     }
     
-    cout << "Parseo exitoso" << endl;
     return p;
 }
 
@@ -74,7 +100,14 @@ list<Stm*> Parser::parseBody() {
     list<Stm*> body;
     body.push_back(parseStm());
     while (match(Token::SEMICOL)) {
-        body.push_back(parseStm());
+        // Check if next token can start a statement
+        if (check(Token::ID) || check(Token::PRINT) || check(Token::IF) ||
+            check(Token::WHILE) || check(Token::BREAK) || check(Token::DO) ||
+            check(Token::SWITCH) || check(Token::RETURN)) {
+            body.push_back(parseStm());
+        } else {
+            break;
+        }
     }
     return body;
 }
@@ -117,11 +150,12 @@ Stm* Parser::parseStm() {
     else if (match(Token::BREAK)) {
         return new BreakStm();
     }
-    else if (match(Token::DOWHILE)) {
+    else if (match(Token::DO)) {
         DoWhileStm* dostm = new DoWhileStm();
         dostm->cuerpo = parseBody();
-        match(Token::ENDDO);
+        match(Token::DOWHILE);
         dostm->e = parseCE();
+        match(Token::ENDDO);
         return dostm;
     }
     else if (match(Token::SWITCH)) {
@@ -134,18 +168,22 @@ Stm* Parser::parseStm() {
                 throw runtime_error("Error sintáctico: se esperaba un número después de case");
             }
             sc.value = stoi(previous->text);
-            match(Token::COLON);
             sc.cuerpo = parseBody();
             sw->cases.push_back(sc);
         }
         // Parsear default opcional
         if (match(Token::DEFAULT)) {
-            match(Token::COLON);
             sw->defaultBody = parseBody();
             sw->hasDefault = true;
         }
         match(Token::ENDSWITCH);
         return sw;
+    }
+    else if (match(Token::RETURN)) {
+        match(Token::LPAREN);
+        e = parseCE();
+        match(Token::RPAREN);
+        return new ReturnStm(e);
     }
 
     else{
@@ -249,10 +287,14 @@ Exp* Parser::parseF() {
         match(Token::RPAREN);
         return e;
     }
-
     else if (match(Token::ID))
     {   
         return new IdExp(previous->text);
+    }
+    else if (match(Token::NOT))
+    {
+        e = parseF();
+        return new NotExp(e);
     }
     else {
         throw runtime_error("Error sintáctico");

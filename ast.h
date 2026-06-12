@@ -66,6 +66,15 @@ public:
     ~IdExp();
 };
 
+// Expresión NOT unaria
+class NotExp : public Exp {
+public:
+    Exp* e;
+    int accept(Visitor* visitor);
+    NotExp(Exp* e);
+    ~NotExp();
+};
+
 
 class Stm{
 public:
@@ -116,6 +125,14 @@ public:
     int accept(Visitor* visitor);
 };
 
+class ReturnStm: public Stm {
+public:
+    Exp* e;
+    ReturnStm(Exp* e) : e(e) {};
+    ~ReturnStm(){};
+    int accept(Visitor* visitor);
+};
+
 class DoWhileStm: public Stm {
 public:
     Exp* e;
@@ -145,6 +162,7 @@ public:
 
 class Program{
 public:
+    list<string> varNames;
     list<Stm*> slist;
     Program();
     void add(Stm*);

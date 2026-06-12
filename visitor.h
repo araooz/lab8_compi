@@ -7,11 +7,13 @@
 class BinaryExp;
 class NumberExp;
 class IdExp;
+class NotExp;
 class AssignStm;
 class PrintStm;
 class IfStm;
 class WhileStm;
 class BreakStm;
+class ReturnStm;
 class DoWhileStm;
 class SwitchStm;
 class Program;
@@ -21,11 +23,13 @@ public:
     virtual int visit(BinaryExp* exp) = 0;
     virtual int visit(NumberExp* exp) = 0;
     virtual int visit(IdExp* exp) = 0;
+    virtual int visit(NotExp* exp) = 0;
     virtual void visit(AssignStm* stm) = 0;
     virtual void visit(PrintStm* stm) = 0;
     virtual void visit(IfStm* stm) = 0;
     virtual void visit(WhileStm* stm) = 0;
     virtual void visit(BreakStm* stm) = 0;
+    virtual void visit(ReturnStm* stm) = 0;
     virtual void visit(DoWhileStm* stm) = 0;
     virtual void visit(SwitchStm* stm) = 0;
 };
@@ -44,11 +48,13 @@ public:
     int visit(BinaryExp* exp) override;
     int visit(NumberExp* exp) override;
     int visit(IdExp* exp) override;
+    int visit(NotExp* exp) override;
     void visit(AssignStm* stm) override;
     void visit(PrintStm* stm) override;
     void visit(IfStm* stm) override;
     void visit(WhileStm* stm) override;
     void visit(BreakStm* stm) override;
+    void visit(ReturnStm* stm) override;
     void visit(DoWhileStm* stm) override;
     void visit(SwitchStm* stm) override;
 

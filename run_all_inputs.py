@@ -31,11 +31,9 @@ for i in range(1, 11):
         result = subprocess.run(run_cmd, capture_output=True, text=True)
 
         # Guardar stdout y stderr
-        output_file = os.path.join(output_dir, f"output{i}.txt")
+        output_file = os.path.join(output_dir, f"output{i}.s")
         with open(output_file, "w", encoding="utf-8") as f:
-            f.write("=== STDOUT ===\n")
             f.write(result.stdout)
-            f.write("\n=== STDERR ===\n")
             f.write(result.stderr)
 
         # Archivos generados

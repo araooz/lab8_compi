@@ -48,6 +48,12 @@ public:
         CASE,      // case
         DEFAULT,   // default
         ENDSWITCH, // endswitch
+        FUN,       // fun
+        INT_TYPE,  // int
+        VAR,       // var
+        COMMA,     // ,
+        RETURN,    // return
+        ENDFUN,    // endfun
         END      // Fin de entrada
     };
 

@@ -48,6 +48,11 @@ IdExp::IdExp(string v) : value(v) {}
 
 IdExp::~IdExp() {}
 
+// ------------------ NotExp ------------------
+NotExp::NotExp(Exp* e) : e(e) {}
+
+NotExp::~NotExp() { delete e; }
+
 //////////////////////////
 
 Stm::~Stm(){}
